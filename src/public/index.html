@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple App - v1</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Guestbook</h1>
+        <div class="form-group">
+            <input type="text" id="messageInput" placeholder="Write a message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        <div id="messagesList"></div>
+    </div>
+
+    <script>
+        async function fetchMessages() {
+            const res = await fetch('/messages');
+            const messages = await res.json();
+            const list = document.getElementById('messagesList');
+            list.innerHTML = messages.map(m => `<div class="message">${m}</div>`).join('');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value;
+            if (!message) return;
+
+            await fetch('/messages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            input.value = '';
+            fetchMessages();
+        }
+
+        fetchMessages();
+    </script>
+</body>
+</html>
